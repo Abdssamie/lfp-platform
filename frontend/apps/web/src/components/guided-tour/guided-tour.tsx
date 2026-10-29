@@ -98,8 +98,8 @@ export function getPageTourSteps(page: PageKey, isFr: boolean): TourStep[] {
           placement: "bottom",
           title: isFr ? "Fiche Technique & Paramètres d'Essai" : "Test Datasheet & Specimen Parameters",
           content: isFr
-            ? "Spécifie la fenêtre de tension électrochimique (3.20V–3.35V) et la fraction du plateau biphasé caractéristique de la chimie LiFePO₄ sur cellule 50Ah LG Chem."
-            : "Specifies the electrochemical voltage window (3.20V–3.35V) and two-phase plateau fraction characteristic of LiFePO₄ chemistry on 50Ah LG Chem cells.",
+            ? "Spécifie la fenêtre de tension électrochimique (3.20V–3.35V) et la fraction du plateau biphasé caractéristique de la chimie LiFePO₄ sur cellule prismatique 50Ah."
+            : "Specifies the electrochemical voltage window (3.20V–3.35V) and two-phase plateau fraction characteristic of LiFePO₄ chemistry on 50Ah prismatic cells.",
           skipBeacon: true,
         },
         {

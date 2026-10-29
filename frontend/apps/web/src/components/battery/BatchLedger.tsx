@@ -17,10 +17,12 @@ import {
   ChevronRight,
   AlertTriangle,
   CheckCircle2,
+  Workflow,
 } from "lucide-react";
 import type { CellEvaluation } from "@/types/api";
 import { cn } from "@/lib/utils";
 import { usePlatformTranslation, localizeFailureReason, localizeGrade } from "@/lib/translations";
+import { getCellRcaAnalysis } from "@/lib/rca-analysis";
 
 interface BatchLedgerProps {
   evaluations: CellEvaluation[];
@@ -309,6 +311,62 @@ export function BatchLedger({
                                 <span>{cell.failure_reasons.map((r) => localizeFailureReason(r, isFr)).join(" · ")}</span>
                               </div>
                             )}
+
+                            {/* Upstream Root Cause Analysis (MES & Process Traceability) */}
+                            {(() => {
+                              const rca = getCellRcaAnalysis(cell, isFr);
+                              return (
+                                <div
+                                  className={cn(
+                                    "mt-3 rounded-lg border p-3 font-mono text-xs space-y-2",
+                                    rca.isOutlier
+                                      ? "border-destructive/30 bg-destructive/5 text-foreground"
+                                      : "border-border/60 bg-muted/20 text-muted-foreground"
+                                  )}
+                                >
+                                  <div className="flex items-center justify-between pb-1.5 border-b border-border/40">
+                                    <div className="flex items-center gap-1.5 font-semibold">
+                                      <Workflow className="size-3.5 text-foreground shrink-0" />
+                                      <span className="text-[11px] uppercase tracking-wider text-foreground">
+                                        {t.formation.rcaTitle}
+                                      </span>
+                                    </div>
+                                    <Badge
+                                      variant="outline"
+                                      className={cn(
+                                        "text-[10px] font-mono h-4 px-1.5",
+                                        rca.isOutlier
+                                          ? "border-destructive/40 text-destructive bg-destructive/10"
+                                          : "border-border text-muted-foreground"
+                                      )}
+                                    >
+                                      {rca.stationCode}
+                                    </Badge>
+                                  </div>
+
+                                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-0.5 text-[11px]">
+                                    <div>
+                                      <span className="text-muted-foreground block text-[10px] uppercase font-sans">
+                                        {t.formation.rcaStation}
+                                      </span>
+                                      <span className="font-semibold text-foreground">{rca.station}</span>
+                                    </div>
+                                    <div>
+                                      <span className="text-muted-foreground block text-[10px] uppercase font-sans">
+                                        {t.formation.rcaMechanism}
+                                      </span>
+                                      <span className="text-foreground leading-relaxed">{rca.mechanism}</span>
+                                    </div>
+                                    <div>
+                                      <span className="text-muted-foreground block text-[10px] uppercase font-sans">
+                                        {t.formation.rcaAction}
+                                      </span>
+                                      <span className="font-medium text-foreground leading-relaxed">{rca.action}</span>
+                                    </div>
+                                  </div>
+                                </div>
+                              );
+                            })()}
                           </div>
                         </TableCell>
                       </TableRow>

@@ -68,6 +68,11 @@ export interface TranslationDict {
     gradeAChartLabel: string;
     gradeBChartLabel: string;
     scrapChartLabel: string;
+    rcaTitle: string;
+    rcaStation: string;
+    rcaMechanism: string;
+    rcaAction: string;
+    rcaNominal: string;
   };
   cyclers: {
     pageTitle: string;
@@ -297,12 +302,17 @@ export const translations: Record<Locale, TranslationDict> = {
       gradeAChartLabel: "Grade A — Pack Véhicule Électrique (EV)",
       gradeBChartLabel: "Grade B — Stockage Réseau (BESS)",
       scrapChartLabel: "Quarantaine / Rebut (Micro-court-circuit)",
+      rcaTitle: "Analyse Cause Racine MES (Traçabilité Amont)",
+      rcaStation: "Poste Amont Suspect :",
+      rcaMechanism: "Mécanisme Physico-Chimique :",
+      rcaAction: "Action Corrective Atelier :",
+      rcaNominal: "Tous paramètres process nominaux (Cpk > 1.67) · Aucun écart de traçabilité détecté sur ST-01 à ST-08",
     },
     cyclers: {
       pageTitle: "Laboratoire de Cyclage — Caractérisation LFP 50Ah",
-      pageDesc: "Protocoles Haute Précision : Pseudo-OCV (C/12 & C/6) · Cinétique GITT (118.4h) · Cycles Dynamiques VE · LG Chem Prismatic LiFePO₄ / Graphite",
+      pageDesc: "Protocoles Haute Précision : Pseudo-OCV (C/12 & C/6) · Cinétique GITT (118.4h) · Cycles Dynamiques VE · Cellule Prismatique LiFePO₄ / Graphite 50Ah",
       specimenLabel: "Spécimen d'Essai :",
-      specimenValue: "LG Chem 50Ah (Prismatique)",
+      specimenValue: "Prismatique LFP 50Ah (Unified Cell)",
       chemistry: "LiFePO₄ / Graphite",
       biphasicPlateau: "Plateau :",
       voltageWindow: "Fenêtre :",
@@ -430,7 +440,7 @@ export const translations: Record<Locale, TranslationDict> = {
     },
     datasetsModal: {
       title: "Export des Données Électrochimiques",
-      desc: "Spécimen : Cellule prismatique LG Chem 50Ah LiFePO₄ · Lot formation 24 canaux",
+      desc: "Spécimen : Cellule prismatique LFP 50Ah (Format Standardisé) · Lot formation 24 canaux",
       tabProcessed: "Séries Traitées",
       tabRaw: "Banc Brut (CSV)",
       rawNotice: "Séries temporelles complètes acquises directement sur les bancs de cyclage industriels (points bruts V, I, T, temps).",
@@ -524,12 +534,17 @@ export const translations: Record<Locale, TranslationDict> = {
       gradeAChartLabel: "Grade A — EV Battery Pack",
       gradeBChartLabel: "Grade B — Grid Storage (BESS)",
       scrapChartLabel: "Quarantine / Scrap (Micro-short risk)",
+      rcaTitle: "MES Upstream Root Cause Analysis (Traceability)",
+      rcaStation: "Suspect Upstream Station:",
+      rcaMechanism: "Physicochemical Mechanism:",
+      rcaAction: "Shop-Floor Corrective Action:",
+      rcaNominal: "All process parameters nominal (Cpk > 1.67) · No upstream variance detected on ST-01 through ST-08",
     },
     cyclers: {
       pageTitle: "Cycler Laboratory — LFP 50Ah Characterization",
-      pageDesc: "High-Precision Protocols: Pseudo-OCV (C/12 & C/6) · GITT Kinetics (118.4h) · Dynamic EV Cycles · LG Chem Prismatic LiFePO₄ / Graphite",
+      pageDesc: "High-Precision Protocols: Pseudo-OCV (C/12 & C/6) · GITT Kinetics (118.4h) · Dynamic EV Cycles · Prismatic LiFePO₄ / Graphite 50Ah",
       specimenLabel: "Test Specimen:",
-      specimenValue: "LG Chem 50Ah (Prismatic)",
+      specimenValue: "Prismatic LFP 50Ah (Unified Cell)",
       chemistry: "LiFePO₄ / Graphite",
       biphasicPlateau: "Plateau:",
       voltageWindow: "Window:",
@@ -657,7 +672,7 @@ export const translations: Record<Locale, TranslationDict> = {
     },
     datasetsModal: {
       title: "Electrochemical Dataset Export",
-      desc: "Specimen: LG Chem 50Ah LiFePO₄ Prismatic Cell · 24-Channel Formation Batch",
+      desc: "Specimen: Prismatic LFP 50Ah Cell (Standard Format) · 24-Channel Formation Batch",
       tabProcessed: "Processed Series",
       tabRaw: "Raw Bench (CSV)",
       rawNotice: "Full time series acquired directly from industrial cycler test benches (raw V, I, T, time).",

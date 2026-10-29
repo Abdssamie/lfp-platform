@@ -3,16 +3,20 @@
 import { Badge } from "@/components/ui/badge";
 import type { CellEvaluation } from "@/types/api";
 import { cn } from "@/lib/utils";
+import { usePlatformTranslation } from "@/lib/translations";
+import { getCellRcaAnalysis } from "@/lib/rca-analysis";
 
 interface CellAuditCardProps {
   evaluation: CellEvaluation | null;
 }
 
 export function CellAuditCard({ evaluation }: CellAuditCardProps) {
+  const { isFr } = usePlatformTranslation();
   if (!evaluation) return null;
 
   const isGradeA = evaluation.grade === "Grade A";
   const isHazard = evaluation.k_value_mv_day >= 0.5 || evaluation.grade === "Scrap";
+  const rca = getCellRcaAnalysis(evaluation, isFr);
 
   const rows = [
     { label: "Serial ID", val: evaluation.cell_id },
@@ -45,6 +49,15 @@ export function CellAuditCard({ evaluation }: CellAuditCardProps) {
       val: evaluation.failure_reasons.length > 0 ? evaluation.failure_reasons.join(", ") : "None (Passed)",
       alert: evaluation.failure_reasons.length > 0,
     },
+    ...(rca.isOutlier
+      ? [
+          {
+            label: isFr ? "Traçabilité Amont MES (RCA)" : "MES Upstream RCA Link",
+            val: `${rca.stationCode} : ${rca.station.split(":")[1]?.trim() || rca.station}`,
+            alert: true,
+          },
+        ]
+      : []),
   ];
 
   return (

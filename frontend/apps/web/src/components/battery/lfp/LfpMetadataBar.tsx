@@ -2,6 +2,7 @@
 
 import { Battery, Gauge, Clock, ShieldCheck } from "lucide-react";
 import type { LfpMetadata } from "@/types/api";
+import { usePlatformTranslation } from "@/lib/translations";
 
 interface LfpMetadataBarProps {
   metadata: LfpMetadata | null;
@@ -11,6 +12,7 @@ interface LfpMetadataBarProps {
 export function LfpMetadataBar({
   metadata,
 }: LfpMetadataBarProps) {
+  const { isFr } = usePlatformTranslation();
   if (!metadata) return null;
 
   return (
@@ -85,14 +87,14 @@ export function LfpMetadataBar({
             </div>
             <div className="flex flex-col">
               <span className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground">
-                Chimie &amp; Fabricant
+                {isFr ? "Chimie & Format" : "Chemistry & Format"}
               </span>
               <div className="flex items-baseline gap-1.5">
                 <span className="text-sm font-semibold tracking-tight text-foreground">
                   LiFePO₄ / Graphite
                 </span>
                 <span className="text-xs text-muted-foreground font-mono">
-                  LG Chem 50Ah
+                  Prismatique 50Ah (Unified Cell)
                 </span>
               </div>
             </div>
