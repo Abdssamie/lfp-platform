@@ -54,7 +54,7 @@ export function NewareDQDVChart({ data }: NewareDQDVChartProps) {
 
   const chartData = data.v_grid.map((v, i) => ({
     voltage_v: v,
-    dqdv: Math.max(0, data.dqdv_smooth[i] ?? 0),
+    dqdv: data.dqdv_smooth[i] ?? 0,
   }));
 
   return (

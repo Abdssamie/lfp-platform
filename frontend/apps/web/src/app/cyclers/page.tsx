@@ -20,26 +20,19 @@ import { LfpDQDVChart } from "@/components/battery/lfp/LfpDQDVChart";
 import { LfpGittChart } from "@/components/battery/lfp/LfpGittChart";
 import { LfpDriveProfileChart } from "@/components/battery/lfp/LfpDriveProfileChart";
 
+import { useQuery } from "@tanstack/react-query";
 import { MOCK_LFP } from "@/lib/mock-data";
 import { fetchLfpDataset } from "@/lib/api";
-import type { LfpDatasetResponse } from "@/types/api";
 import { usePlatformTranslation } from "@/lib/translations";
 
 export default function CyclersPage() {
   const { t } = usePlatformTranslation();
-  const [lfpData, setLfpData] = React.useState<LfpDatasetResponse>(MOCK_LFP);
+  const { data: lfpData = MOCK_LFP } = useQuery({
+    queryKey: ["lfpDataset"],
+    queryFn: fetchLfpDataset,
+  });
   const [selectedRegime, setSelectedRegime] = React.useState<"cc" | "gitt" | "drive">("cc");
   const [selectedStepIndex, setSelectedStepIndex] = React.useState<number | null>(null);
-
-  React.useEffect(() => {
-    void fetchLfpDataset()
-      .then((res) => {
-        if (res) setLfpData(res);
-      })
-      .catch((err) => {
-        console.warn("fetchLfpDataset fallback to simulated dataset:", err);
-      });
-  }, []);
 
   const pageTitle = t.cyclers.pageTitle;
   const pageDesc = t.cyclers.pageDesc;

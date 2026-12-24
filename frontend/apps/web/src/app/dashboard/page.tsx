@@ -38,6 +38,7 @@ import { LfpStepsTable } from "@/components/battery/lfp/LfpStepsTable";
 
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
+import { useQuery } from "@tanstack/react-query";
 import {
   MOCK_BATCH,
   MOCK_SCREENING,
@@ -54,27 +55,37 @@ import {
   fetchNewareDataset,
   fetchLfpDataset,
 } from "@/lib/api";
-import type {
-  BatchSummaryResponse,
-  ScreeningScatterResponse,
-  SPCSummaryResponse,
-  NovonixDatasetResponse,
-  NewareDatasetResponse,
-  LfpDatasetResponse,
-} from "@/types/api";
 
 export default function DashboardPage() {
   const content = useIntlayer("dashboard");
   const { workspace, dataset, setDataset, selectedChannel, setSelectedChannel, refreshTrigger } =
     useWorkstation();
 
-  // Primary dataset states initialized directly from validated mocks
-  const [batchData, setBatchData] = React.useState<BatchSummaryResponse>(MOCK_BATCH);
-  const [screeningData, setScreeningData] = React.useState<ScreeningScatterResponse>(MOCK_SCREENING);
-  const [spcData, setSpcData] = React.useState<SPCSummaryResponse>(MOCK_SPC);
-  const [novonixData, setNovonixData] = React.useState<NovonixDatasetResponse>(MOCK_NOVONIX);
-  const [newareData, setNewareData] = React.useState<NewareDatasetResponse>(MOCK_NEWARE);
-  const [lfpData, setLfpData] = React.useState<LfpDatasetResponse>(MOCK_LFP);
+  // Primary datasets fetched live via TanStack Query from the FastAPI analytics engine
+  const { data: batchData = MOCK_BATCH } = useQuery({
+    queryKey: ["batchCurrent", refreshTrigger],
+    queryFn: fetchBatchCurrent,
+  });
+  const { data: screeningData = MOCK_SCREENING } = useQuery({
+    queryKey: ["screeningScatter", refreshTrigger],
+    queryFn: fetchScreeningScatter,
+  });
+  const { data: spcData = MOCK_SPC } = useQuery({
+    queryKey: ["spcSummary", refreshTrigger],
+    queryFn: fetchSPCSummary,
+  });
+  const { data: novonixData = MOCK_NOVONIX } = useQuery({
+    queryKey: ["novonixDataset", refreshTrigger],
+    queryFn: fetchNovonixDataset,
+  });
+  const { data: newareData = MOCK_NEWARE } = useQuery({
+    queryKey: ["newareDataset", refreshTrigger],
+    queryFn: fetchNewareDataset,
+  });
+  const { data: lfpData = MOCK_LFP } = useQuery({
+    queryKey: ["lfpDataset", refreshTrigger],
+    queryFn: fetchLfpDataset,
+  });
 
   // Derived selected cell calculated during render
   const selectedCell = React.useMemo(() => {
@@ -91,29 +102,6 @@ export default function DashboardPage() {
     },
     [batchData.evaluations, setSelectedChannel],
   );
-
-  // React to explicit user sync action (refreshTrigger increments on button click)
-  const prevTriggerRef = React.useRef(refreshTrigger);
-  React.useEffect(() => {
-    if (prevTriggerRef.current !== refreshTrigger) {
-      prevTriggerRef.current = refreshTrigger;
-      void Promise.allSettled([
-        fetchBatchCurrent(),
-        fetchScreeningScatter(),
-        fetchSPCSummary(),
-        fetchNovonixDataset(),
-        fetchNewareDataset(),
-        fetchLfpDataset(),
-      ]).then(([b, s, spc, nov, newr, lfp]) => {
-        if (b.status === "fulfilled") setBatchData(b.value);
-        if (s.status === "fulfilled") setScreeningData(s.value);
-        if (spc.status === "fulfilled") setSpcData(spc.value);
-        if (nov.status === "fulfilled") setNovonixData(nov.value);
-        if (newr.status === "fulfilled") setNewareData(newr.value);
-        if (lfp.status === "fulfilled") setLfpData(lfp.value);
-      });
-    }
-  }, [refreshTrigger]);
 
   const pageTitle = String(
     content?.pageTitle?.value ??

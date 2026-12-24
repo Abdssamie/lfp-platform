@@ -22,9 +22,9 @@ import {
   HardDrive,
 } from "lucide-react";
 
+import { useQuery } from "@tanstack/react-query";
 import { MOCK_LFP, MOCK_BATCH } from "@/lib/mock-data";
 import { fetchLfpDataset, fetchBatchCurrent } from "@/lib/api";
-import type { LfpDatasetResponse, BatchSummaryResponse } from "@/types/api";
 import { usePlatformTranslation } from "@/lib/translations";
 import {
   exportStepsToCsv,
@@ -44,20 +44,17 @@ interface DatasetDownloadModalProps {
 
 export function DatasetDownloadModal({ open, onOpenChange }: DatasetDownloadModalProps) {
   const { t } = usePlatformTranslation();
-  const [lfpData, setLfpData] = React.useState<LfpDatasetResponse>(MOCK_LFP);
-  const [batchData, setBatchData] = React.useState<BatchSummaryResponse>(MOCK_BATCH);
+  const { data: lfpData = MOCK_LFP } = useQuery({
+    queryKey: ["lfpDataset"],
+    queryFn: fetchLfpDataset,
+    enabled: open,
+  });
+  const { data: batchData = MOCK_BATCH } = useQuery({
+    queryKey: ["batchCurrent"],
+    queryFn: fetchBatchCurrent,
+    enabled: open,
+  });
   const [downloadedKey, setDownloadedKey] = React.useState<string | null>(null);
-
-  React.useEffect(() => {
-    if (open) {
-      void fetchLfpDataset().then((res) => {
-        if (res) setLfpData(res);
-      });
-      void fetchBatchCurrent().then((res) => {
-        if (res) setBatchData(res);
-      });
-    }
-  }, [open]);
 
   const handleDownload = (key: string, downloadFn: () => void) => {
     try {

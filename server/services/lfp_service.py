@@ -121,14 +121,14 @@ def load_lfp_data() -> LfpDatasetResponse:
     q_c = df_c08_chg["capacity_ah"].to_numpy()
     mask_c = (v_c >= 2.8) & (v_c <= 3.58)
     q_c_interp = np.interp(v_grid, v_c[mask_c], q_c[mask_c])
-    dqdv_c = savgol_filter(np.gradient(q_c_interp) / np.gradient(v_grid), 15, 2)
+    dqdv_c = np.clip(savgol_filter(np.gradient(q_c_interp) / np.gradient(v_grid), 15, 2), 0, None)
     c_peak_idx = int(np.argmax(dqdv_c))
 
     v_d = df_c08_dchg["voltage_v"].to_numpy()
     q_d = df_c08_dchg["capacity_ah"].to_numpy()
     idx_d = np.argsort(v_d)
     q_d_interp = np.interp(v_grid, v_d[idx_d], q_d[idx_d])
-    dqdv_d = savgol_filter(np.abs(np.gradient(q_d_interp) / np.gradient(v_grid)), 15, 2)
+    dqdv_d = np.clip(savgol_filter(np.abs(np.gradient(q_d_interp) / np.gradient(v_grid)), 15, 2), 0, None)
     d_peak_idx = int(np.argmax(dqdv_d))
 
     charge_peak_v = round(float(v_grid[c_peak_idx]), 3)

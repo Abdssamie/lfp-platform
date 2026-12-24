@@ -67,8 +67,8 @@ export function LfpDQDVChart({ data }: LfpDQDVChartProps) {
 
   const chartData = data.v_grid.map((v, i) => ({
     voltage_v: v,
-    charge_dqdv: Math.max(0, data.charge_dqdv[i] ?? 0),
-    discharge_dqdv: Math.max(0, data.discharge_dqdv[i] ?? 0),
+    charge_dqdv: data.charge_dqdv[i] ?? 0,
+    discharge_dqdv: data.discharge_dqdv[i] ?? 0,
   }));
 
   return (

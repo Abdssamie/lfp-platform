@@ -14,18 +14,27 @@ import {
   SlidersHorizontal,
   BarChart3,
 } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 import { MOCK_BATCH, MOCK_SCREENING, MOCK_SPC } from "@/lib/mock-data";
 import { fetchBatchCurrent, fetchScreeningScatter, fetchSPCSummary } from "@/lib/api";
-import type { BatchSummaryResponse, ScreeningScatterResponse, SPCSummaryResponse } from "@/types/api";
 import { usePlatformTranslation } from "@/lib/translations";
 
 export default function FormationPage() {
   const { t } = usePlatformTranslation();
   const { selectedChannel, setSelectedChannel, refreshTrigger } = useWorkstation();
 
-  const [batchData, setBatchData] = React.useState<BatchSummaryResponse>(MOCK_BATCH);
-  const [screeningData, setScreeningData] = React.useState<ScreeningScatterResponse>(MOCK_SCREENING);
-  const [spcData, setSpcData] = React.useState<SPCSummaryResponse>(MOCK_SPC);
+  const { data: batchData = MOCK_BATCH } = useQuery({
+    queryKey: ["batchCurrent", refreshTrigger],
+    queryFn: fetchBatchCurrent,
+  });
+  const { data: screeningData = MOCK_SCREENING } = useQuery({
+    queryKey: ["screeningScatter", refreshTrigger],
+    queryFn: fetchScreeningScatter,
+  });
+  const { data: spcData = MOCK_SPC } = useQuery({
+    queryKey: ["spcSummary", refreshTrigger],
+    queryFn: fetchSPCSummary,
+  });
 
   const selectedCell = React.useMemo(() => {
     const found = batchData.evaluations.find((c) => c.channel_id === selectedChannel);
@@ -41,22 +50,6 @@ export default function FormationPage() {
     },
     [batchData.evaluations, setSelectedChannel],
   );
-
-  const prevTriggerRef = React.useRef(refreshTrigger);
-  React.useEffect(() => {
-    if (prevTriggerRef.current !== refreshTrigger) {
-      prevTriggerRef.current = refreshTrigger;
-      void Promise.allSettled([
-        fetchBatchCurrent(),
-        fetchScreeningScatter(),
-        fetchSPCSummary(),
-      ]).then(([b, s, spc]) => {
-        if (b.status === "fulfilled") setBatchData(b.value);
-        if (s.status === "fulfilled") setScreeningData(s.value);
-        if (spc.status === "fulfilled") setSpcData(spc.value);
-      });
-    }
-  }, [refreshTrigger]);
 
   const pageTitle = t.formation.pageTitle;
   const pageDesc = t.formation.pageDesc;

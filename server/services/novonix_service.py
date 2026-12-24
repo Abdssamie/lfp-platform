@@ -96,7 +96,7 @@ def load_novonix_data() -> NovonixDatasetResponse:
     q_interp = np.interp(v_grid, v_arr, q_arr)
     dv = v_grid[1] - v_grid[0]
     dqdv = np.gradient(q_interp, dv)
-    dqdv_smooth = savgol_filter(dqdv, window_length=15, polyorder=3)
+    dqdv_smooth = np.clip(savgol_filter(dqdv, window_length=15, polyorder=3), 0, None)
     peak_idx = int(np.argmax(dqdv_smooth))
 
     dqdv_resp = NovonixDQDVResponse(
